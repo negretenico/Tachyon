@@ -24,8 +24,7 @@ struct std::formatter<Model::Trade> {
 	}
 };
 
-template <typename T>
-std::vector<std::uint8_t> GetBufferFromTickBinary(const T size) {
+std::vector<std::uint8_t> GetBufferFromTickBinary(const std::uint8_t size) {
 	std::vector<std::uint8_t> buffer(size);
 	std::ifstream file("tools/tick_convertor/order.tick", std::ios::binary);
 	if (!file.read(reinterpret_cast<char*>(buffer.data()), size)) {
@@ -42,13 +41,13 @@ Model::Trade ConvertTradeFromBinary(const std::uint8_t* bytes) {
 }
 
 
-Model::Trades TickConvertor::ReadTicksUsingEmbedded() {
+std::optional< Model::Trades > TickConvertor::ReadTicksUsingEmbedded() {
 	// we want to convert our .ticks file to in memory representaiton of Trades so we can 
 	// use it for benchmarking of our statgies 
 	return {};
 }
 
-Model::Trades TickConvertor::ReadTicksUsingWindowsAPI() {
+std::optional< Model::Trades> TickConvertor::ReadTicksUsingWindowsAPI() {
 	// we want to convert our .ticks file to in memory representaiton of Trades so we can 
 	// use it for benchmarking of our statgies 
 	return {};
