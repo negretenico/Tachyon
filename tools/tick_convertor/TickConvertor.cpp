@@ -3,6 +3,27 @@ import model;
 import std;
 
 
+template <>
+struct std::formatter<Model::Trade> {
+	constexpr auto parse(std::format_parse_context& ctx) {
+		return ctx.begin();
+	}
+
+	auto format(const Model::Trade& t, std::format_context& ctx) const {
+		return std::format_to(
+			ctx.out(),
+			"Trade: {{{}, {}, {}, {}, {}, {}, {}}}", // Fixed: {{{ and }}}
+			t.eventTime,
+			t.tradeTime,
+			t.tradeId,
+			t.price,
+			t.quantity,
+			t.symbol,
+			t.isBuyerMarketMaker
+		);
+	}
+};
+
 template <typename T>
 std::vector<std::uint8_t> GetBufferFromTickBinary(const T size) {
 	std::vector<std::uint8_t> buffer(size);
@@ -14,8 +35,10 @@ std::vector<std::uint8_t> GetBufferFromTickBinary(const T size) {
 	return buffer;
 }
 
-Model::Trade ConvertTradeFromBinary(std::uint8_t* bytes) {
-	return reinterpret_cast<Model::Trade>(bytes);
+Model::Trade ConvertTradeFromBinary(const std::uint8_t* bytes) {
+	Model::Trade trade;
+	std::memcpy(&trade, bytes, sizeof(Model::Trade));
+	return trade;
 }
 
 
@@ -34,11 +57,15 @@ Model::Trades TickConvertor::ReadTicksUsingWindowsAPI() {
 std::optional< Model::Trades> TickConvertor::ReadTicksUsingFStream() {
 	// we want to convert our .ticks file to in memory representaiton of Trades so we can 
 	// use it for benchmarking of our statgies 
-
+	auto header = ReadTickHeader();
+	if (!header.has_value()) {
+		std::print("Error reading tick header");
+		return std::nullopt;
+	}
 	constexpr std::uint64_t BUFFER_SIZE = 362129 * 64;
 	constexpr std::uint16_t TICK_HEADER_SIZE = 14;
 	constexpr std::uint32_t TRADE_ENTRY_SIZE = 64;
-	auto buffer = GetBufferFromTickBinary(TICK_HEADER_SIZE);
+	auto buffer = GetBufferFromTickBinary(BUFFER_SIZE);
 	if (buffer.empty()) {
 		return std::nullopt;
 	}
@@ -46,13 +73,13 @@ std::optional< Model::Trades> TickConvertor::ReadTicksUsingFStream() {
 	//	ConvertToTrade(bytes) add auto vector
 	//Go over the bufffer skip the header and read the trades into memory
 	//that looks somethng like this 
-	Model::Trades  trades;
+	Model::Trades  trades; // we should think of how to move this to an array 
 	trades.reserve((BUFFER_SIZE - TICK_HEADER_SIZE) / TRADE_ENTRY_SIZE);
-	for (std::uint64_t i = TICK_HEADER_SIZE + 1; i < BUFFER_SIZE; i += TRADE_ENTRY_SIZE) {
-		auto trade = ConvertTradeFromBinary(buffer.data() + i);
-		// add to vector
+	for (auto i = 0ul; i < header->count; i++) {
+		auto offset = TICK_HEADER_SIZE + i * TRADE_ENTRY_SIZE;
+		auto trade = ConvertTradeFromBinary(buffer.data() + offset);
+		trades.push_back(trade);
 	}
-
 	return trades;
 
 }

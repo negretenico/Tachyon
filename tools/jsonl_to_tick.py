@@ -21,6 +21,9 @@ def convert(inpath: str, outpath: str):
     with open(inpath, "r", encoding="utf-8") as f:
         for line in f:
             r = json.loads(line)
+            """
+Trade  Trade: {1784767697529, 1784767697528, 3435979492, -71.68, 3.3062108, ∞Q╕▲àδ┴?╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠y╥qîƒ☺, true}
+"""
             sym = r["s"].encode("ascii")[:16].ljust(16, b"\x00")
             records.append((
                 r["E"],              # event_time

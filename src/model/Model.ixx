@@ -20,8 +20,8 @@ export namespace Model {
 		std::uint64_t eventTime;
 		std::uint64_t tradeTime;
 		std::uint64_t tradeId;
-		float price;
-		float quantity;
+		double price;
+		double quantity;
 		char  symbol[2];
 		bool isBuyerMarketMaker;
 	};
