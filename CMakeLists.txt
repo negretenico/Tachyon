@@ -78,7 +78,7 @@ add_custom_target(run-app
     COMMENT "Running Tachyon..."
 )
 
-add_custom_target(run-tests
+add_custom_target(run-tests 
     COMMAND TachyonTests
     DEPENDS TachyonTests
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
