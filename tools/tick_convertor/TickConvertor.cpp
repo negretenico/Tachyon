@@ -75,10 +75,10 @@ std::optional< Model::Trades> TickConvertor::ReadTicksUsingWindowsAPI() {
 	std::vector<std::uint8_t> buffer(BUFFER_SIZE);
 	std::uint32_t i = 0;
 	Model::Trades  trades; // we should think of how to move this to an array 
-	trades.reserve((TRADES_BUFFER_SIZE - TICK_HEADER_SIZE) / TRADE_ENTRY_SIZE);
-	Win32::ReadFile(hFile, buffer.data(), BUFFER_SIZE, &bytesRead, nullptr);
-	if (Win32::GetLastError() != Win32::error_success) {
+	trades.reserve(header->count);
+	if (!Win32::ReadFile(hFile, buffer.data(), BUFFER_SIZE, &bytesRead, nullptr)) {
 		std::print("Error reading tick file");
+		Win32::CloseHandle(hFile);
 		return std::nullopt;
 	}
 	for (auto i = 0ul; i < header->count; i++) {
@@ -104,7 +104,7 @@ std::optional< Model::Trades> TickConvertor::ReadTicksUsingFStream() {
 		return std::nullopt;
 	}
 	Model::Trades  trades; // we should think of how to move this to an array 
-	trades.reserve((TRADES_BUFFER_SIZE - TICK_HEADER_SIZE) / TRADE_ENTRY_SIZE);
+	trades.reserve(header->count);
 	for (auto i = 0ul; i < header->count; i++) {
 		auto offset = TICK_HEADER_SIZE + i * TRADE_ENTRY_SIZE;
 		auto trade = ConvertTradeFromBinary(buffer.data() + offset);

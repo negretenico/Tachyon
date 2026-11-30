@@ -61,7 +61,7 @@ add_executable(TachyonTests ${TEST_SOURCES})
 target_link_libraries(TachyonTests PRIVATE TachyonCore Catch2::Catch2WithMain)
 
 # Custom run commands
-foreach(TARGET_NAME Tachyon TachyonTests)
+foreach(TARGET_NAME Tachyon TachyonTests TachyonBenchMark)
     add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${TARGET_NAME}>/tools/tick_convertor"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -86,8 +86,8 @@ add_custom_target(run-tests
 )
  
 add_custom_target(run-benchmark
-    COMMAND TachyonBenchMark
+    COMMAND $<TARGET_FILE:TachyonBenchMark>
     DEPENDS TachyonBenchMark
-    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+    WORKING_DIRECTORY $<TARGET_FILE_DIR:TachyonBenchMark>
     COMMENT "Running Google Benchmarks..."
-) 
+)
