@@ -21,17 +21,21 @@ export namespace Win32 {
 	using ::GetFileSizeEx;
 	using ::CloseHandle;
 	using ::GetLastError;
-
+	using ::CreateFileMappingW;
+	using ::MapViewOfFile;
+	using ::UnmapViewOfFile;
 	// Re-export macros as typed constexpr / const variables
 	inline const HANDLE invalid_handle_value = INVALID_HANDLE_VALUE;
 
 	// Desired Access
 	constexpr DWORD generic_read = GENERIC_READ;
 	constexpr DWORD generic_write = GENERIC_WRITE;
+	constexpr DWORD page_readonly = PAGE_READONLY;
 
 	// Share Mode
 	constexpr DWORD file_share_read = FILE_SHARE_READ;
 	constexpr DWORD file_share_write = FILE_SHARE_WRITE;
+	constexpr DWORD file_map_read = FILE_MAP_READ;
 
 	// Creation Disposition
 	constexpr DWORD create_new = CREATE_NEW;
@@ -46,4 +50,11 @@ export namespace Win32 {
 	constexpr DWORD file_flag_overlapped = FILE_FLAG_OVERLAPPED;
 
 	constexpr DWORD error_success = ERROR_SUCCESS;
+
+	// System Functions 
+	using ::SYSTEM_INFO;
+	using ::GetSystemInfo;
+	using ::SetProcessAffinityMask;
+	using ::GetCurrentProcess;
+
 }

@@ -1,5 +1,6 @@
 #include <benchmark/benchmark.h>
 
+import tachyon_bench_harness;
 import tachyon_tick_convertor;
 
 static void BM_ReadTicksUsingWindowsAPI(benchmark::State& state) {
@@ -8,4 +9,4 @@ static void BM_ReadTicksUsingWindowsAPI(benchmark::State& state) {
 		benchmark::DoNotOptimize(result);
 	}
 }
-BENCHMARK(BM_ReadTicksUsingWindowsAPI);
+BENCHMARK(BM_ReadTicksUsingWindowsAPI)->Name("ReadTicskUsingWindowsAPI")->Apply(TachyonBenchMarkHarness::ApplyDefaults);

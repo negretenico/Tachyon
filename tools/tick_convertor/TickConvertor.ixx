@@ -10,4 +10,5 @@ export namespace TickConvertor {
 	//std::optional< Trades> ReadTicksUsingEmbedded();
 	std::optional< Trades> ReadTicksUsingFStream();
 	std::optional< TickHeader> ReadTickHeader();
+	std::optional<Trades> ReadTicksUsingWindowsMapViewOfFile();
 }

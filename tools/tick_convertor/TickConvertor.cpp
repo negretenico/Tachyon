@@ -127,3 +127,56 @@ std::optional< Model::TickHeader> TickConvertor::ReadTickHeader() {
 	std::memcpy(&header.count, buffer.data() + TICK_HEADER_MAGIC_SIZE + TICK_HEADER_VERSION_SIZE, TICK_HEADER_COUNT_SIZE);
 	return header;
 }
+
+std::optional<Model::Trades> TickConvertor::ReadTicksUsingWindowsMapViewOfFile() {
+	auto header = ReadTickHeader();
+	if (!header.has_value()) {
+		std::print("Error reading tick header");
+		return std::nullopt;
+	}
+	// we want to convert our .ticks file to in memory representaiton of Trades so we can 
+	// use it for benchmarking of our statgies 
+	Win32::HANDLE hFile = Win32::CreateFileW(
+		L"tools/tick_convertor/order.tick",
+		Win32::generic_read,
+		Win32::file_share_read,
+		nullptr,
+		Win32::open_existing,
+		Win32::file_attribute_normal,
+		nullptr
+	);
+	if (hFile == Win32::invalid_handle_value) {
+		std::print("Error reading tick header");
+		return std::nullopt;
+	}
+	Win32::HANDLE hMapFile = Win32::CreateFileMappingW(
+		hFile,
+		nullptr,
+		Win32::page_readonly,
+		0,
+		0,
+		nullptr
+	);
+	if (!hMapFile) {
+		std::print("Error creating file mapping");
+		Win32::CloseHandle(hFile);
+		return std::nullopt;
+	}
+	const std::uint8_t* buffer = (const std::uint8_t*)Win32::MapViewOfFile(
+		hMapFile,
+		Win32::file_map_read,
+		0,
+		0,
+		0);
+	std::uint32_t i = 0;
+	Model::Trades  trades; // we should think of how to move this to an array 
+	for (auto i = 0ul; i < header->count; i++) {
+		auto offset = TICK_HEADER_SIZE + i * TRADE_ENTRY_SIZE;
+		auto trade = ConvertTradeFromBinary(buffer + offset);
+		trades.push_back(trade);
+	}
+	Win32::UnmapViewOfFile(buffer);
+	Win32::CloseHandle(hMapFile);
+	Win32::CloseHandle(hFile);
+	return trades;
+}
