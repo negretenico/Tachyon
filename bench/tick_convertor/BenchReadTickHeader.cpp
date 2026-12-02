@@ -1,5 +1,5 @@
 #include <benchmark/benchmark.h>
-
+import tachyon_bench_harness;
 import tachyon_tick_convertor;
 
 
@@ -9,4 +9,4 @@ static void BM_ReadTickHeader(benchmark::State& state) {
 		benchmark::DoNotOptimize(result);
 	}
 }
-BENCHMARK(BM_ReadTickHeader);
+BENCHMARK(BM_ReadTickHeader)->Name("ReadTickHeader")->Apply(TachyonBenchMarkHarness::ApplyDefaults);

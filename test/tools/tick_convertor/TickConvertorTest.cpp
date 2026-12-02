@@ -9,6 +9,14 @@ TEST_CASE("Should convert ticks to trades using WindowsAPI") {
 	REQUIRE(!trades->empty());
 	CHECK(trades->size() == NUM_TRADES);
 };
+
+TEST_CASE("Should convert ticks to trades using WindowsMapViewOfFile") {
+	auto trades = TickConvertor::ReadTicksUsingWindowsMapViewOfFile();
+	REQUIRE(trades.has_value());
+	REQUIRE(!trades->empty());
+	CHECK(trades->size() == NUM_TRADES);
+}
+
 //TODO: once MSVC supports embedded then  we shoula dd this 
 //TEST_CASE("Should convert ticks to trades using #embedded") {
 //	TickConvertor::ReadTicksUsingEmbedded();

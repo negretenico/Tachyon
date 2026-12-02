@@ -39,11 +39,12 @@ file(GLOB_RECURSE TOOL_SOURCES CONFIGURE_DEPENDS "tools/*.cpp")
 file(GLOB_RECURSE TOOL_MODULES CONFIGURE_DEPENDS "tools/*.ixx")
 file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS "test/*.cpp")
 file(GLOB_RECURSE BENCH_SOURCES CONFIGURE_DEPENDS "bench/*.cpp")
+file(GLOB_RECURSE BENCH_MODULES CONFIGURE_DEPENDS "bench/*.ixx")
 
 # Shared core library (compiles src and tools once, exposes C++ modules)
 add_library(TachyonCore STATIC ${SRC_SOURCES} ${TOOL_SOURCES})
 
-set(ALL_CORE_MODULES ${SRC_MODULES} ${TOOL_MODULES})
+set(ALL_CORE_MODULES ${SRC_MODULES} ${TOOL_MODULES}) 
 if(ALL_CORE_MODULES)
     target_sources(TachyonCore PUBLIC FILE_SET CXX_MODULES FILES ${ALL_CORE_MODULES})
 endif()
@@ -54,6 +55,9 @@ target_link_libraries(Tachyon PRIVATE TachyonCore)
 
 # Benchmarks
 add_executable(TachyonBenchMark ${BENCH_SOURCES})
+if(BENCH_MODULES)
+    target_sources(TachyonBenchMark PRIVATE FILE_SET CXX_MODULES FILES ${BENCH_MODULES})
+endif()
 target_link_libraries(TachyonBenchMark PRIVATE TachyonCore benchmark::benchmark_main)
 
 # Tests
