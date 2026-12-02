@@ -170,6 +170,7 @@ std::optional<Model::Trades> TickConvertor::ReadTicksUsingWindowsMapViewOfFile()
 		0);
 	std::uint32_t i = 0;
 	Model::Trades  trades; // we should think of how to move this to an array 
+	trades.reserve(header->count);
 	for (auto i = 0ul; i < header->count; i++) {
 		auto offset = TICK_HEADER_SIZE + i * TRADE_ENTRY_SIZE;
 		auto trade = ConvertTradeFromBinary(buffer + offset);
