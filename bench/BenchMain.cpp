@@ -2,7 +2,7 @@
 import tachyon_bench_harness;
 import tachyon_bench_reporter;
 import std;
-
+// Don't forget to test with using vecctor.fill(size_t); and then vector.clear();
 static void SetupBenchmarkEnvironment() {
 	TachyonBenchMarkHarness::PinToCore(2);
 }
