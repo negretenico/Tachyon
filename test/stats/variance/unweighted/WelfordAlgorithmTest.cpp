@@ -2,18 +2,11 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 import std;
 import welford_algo;
+import test_stats_constants;
+
 
 using Catch::Matchers::WithinAbs;
-
-namespace Stats::Tests::WelfordAlgorithm {
-	constexpr double EXPECTED_MEAN = 3.0;
-	constexpr double EXPECTED_SAMPLE_VARIANCE = 2.5;
-	constexpr double EXPECTED_POPULATION_VARIANCE = 2.0;
-	constexpr double EPSILON = 1e-9;
-	constexpr std::size_t EXPECTED_COUNT = 5;
-	constexpr double samples[] = { 1.0,2.0,3.0,4.0,5.0 }; // Sum = 15.0 , Mean = 3.0, Variance = 2.5
-}
-using namespace Stats::Tests::WelfordAlgorithm;
+using namespace Stats::Tests::Constants;
 
 SCENARIO("Rolling Stats Unweighted") {
 	GIVEN("Welford Algorithm, with samples 1-5") {
@@ -31,7 +24,6 @@ SCENARIO("Rolling Stats Unweighted") {
 		}
 		THEN("The population variance should be 2.0") {
 			REQUIRE_THAT(welford.getPopulationVariance(), WithinAbs(EXPECTED_POPULATION_VARIANCE, EPSILON));
-
 		}
 	}
 }
