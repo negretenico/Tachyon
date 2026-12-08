@@ -31,7 +31,7 @@ namespace Stats {
 		return mean2 / (static_cast<double>(count - 1));
 	}
 	double WelfordAlgorithm::getPopulationVariance() const {
-		if (count < 2) {
+		if (count == 0) {
 			throw std::logic_error("Variance requires at least 2 samples");
 		}
 		return mean2 / static_cast<double>(count);
