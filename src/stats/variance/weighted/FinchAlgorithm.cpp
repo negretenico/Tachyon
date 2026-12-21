@@ -1,4 +1,5 @@
 module finch_algo;
+import std;
 namespace Stats {
 	std::size_t Finch::add(double value) {
 		if (count == 0) {
@@ -25,5 +26,15 @@ namespace Stats {
 			throw std::runtime_error("Population variance requires at least one data point");
 		}
 		return variance;
+	}
+	std::optional<double> Finch::getZscore(double value) const {
+		if (count == 0) {
+			return std::nullopt;
+		}
+		const auto standard_deviation = std::sqrt(variance);
+		if (standard_deviation == 0.0) {
+			return std::nullopt;
+		}
+		return (value - mean) / standard_deviation;
 	}
 }

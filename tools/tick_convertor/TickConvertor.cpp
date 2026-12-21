@@ -5,12 +5,12 @@ import std;
 import constants;
 using namespace Constants;
 template <>
-struct std::formatter<Model::Trade> {
+struct std::formatter<Model::MarketTrade> {
 	constexpr auto parse(std::format_parse_context& ctx) {
 		return ctx.begin();
 	}
 
-	auto format(const Model::Trade& t, std::format_context& ctx) const {
+	auto format(const Model::MarketTrade& t, std::format_context& ctx) const {
 		return std::format_to(
 			ctx.out(),
 			"Trade: {{{}, {}, {}, {}, {}, {}, {}}}", // Fixed: {{{ and }}}
@@ -36,9 +36,9 @@ std::vector<std::uint8_t> GetBufferFromTickBinary(T size) {
 	return buffer;
 }
 
-Model::Trade ConvertTradeFromBinary(const std::uint8_t* bytes) {
-	Model::Trade trade;
-	std::memcpy(&trade, bytes, sizeof(Model::Trade));
+Model::MarketTrade ConvertTradeFromBinary(const std::uint8_t* bytes) {
+	Model::MarketTrade trade;
+	std::memcpy(&trade, bytes, sizeof(Model::MarketTrade));
 	return trade;
 }
 
@@ -49,7 +49,7 @@ Model::Trade ConvertTradeFromBinary(const std::uint8_t* bytes) {
 //	return {};
 //}
 
-std::optional< Model::Trades> TickConvertor::ReadTicksUsingWindowsAPI() {
+std::optional< Model::MarketTrades> TickConvertor::ReadTicksUsingWindowsAPI() {
 	auto header = ReadTickHeader();
 	if (!header.has_value()) {
 		std::print("Error reading tick header");
@@ -74,7 +74,7 @@ std::optional< Model::Trades> TickConvertor::ReadTicksUsingWindowsAPI() {
 	Win32::DWORD bytesRead;
 	std::vector<std::uint8_t> buffer(BUFFER_SIZE);
 	std::uint32_t i = 0;
-	Model::Trades  trades; // we should think of how to move this to an array 
+	Model::MarketTrades  trades; // we should think of how to move this to an array 
 	trades.reserve(header->count);
 	if (!Win32::ReadFile(hFile, buffer.data(), BUFFER_SIZE, &bytesRead, nullptr)) {
 		std::print("Error reading tick file");
@@ -90,7 +90,7 @@ std::optional< Model::Trades> TickConvertor::ReadTicksUsingWindowsAPI() {
 	return trades;
 }
 
-std::optional< Model::Trades> TickConvertor::ReadTicksUsingFStream() {
+std::optional< Model::MarketTrades> TickConvertor::ReadTicksUsingFStream() {
 	// we want to convert our .ticks file to in memory representaiton of Trades so we can 
 	// use it for benchmarking of our statgies 
 	auto header = ReadTickHeader();
@@ -103,7 +103,7 @@ std::optional< Model::Trades> TickConvertor::ReadTicksUsingFStream() {
 	if (buffer.empty()) {
 		return std::nullopt;
 	}
-	Model::Trades  trades; // we should think of how to move this to an array 
+	Model::MarketTrades  trades; // we should think of how to move this to an array 
 	trades.reserve(header->count);
 	for (auto i = 0ul; i < header->count; i++) {
 		auto offset = TICK_HEADER_SIZE + i * TRADE_ENTRY_SIZE;
@@ -128,7 +128,7 @@ std::optional< Model::TickHeader> TickConvertor::ReadTickHeader() {
 	return header;
 }
 
-std::optional<Model::Trades> TickConvertor::ReadTicksUsingWindowsMapViewOfFile() {
+std::optional<Model::MarketTrades> TickConvertor::ReadTicksUsingWindowsMapViewOfFile() {
 	auto header = ReadTickHeader();
 	if (!header.has_value()) {
 		std::print("Error reading tick header");
@@ -169,7 +169,7 @@ std::optional<Model::Trades> TickConvertor::ReadTicksUsingWindowsMapViewOfFile()
 		0,
 		0);
 	std::uint32_t i = 0;
-	Model::Trades  trades; // we should think of how to move this to an array 
+	Model::MarketTrades  trades; // we should think of how to move this to an array 
 	trades.reserve(header->count);
 	for (auto i = 0ul; i < header->count; i++) {
 		auto offset = TICK_HEADER_SIZE + i * TRADE_ENTRY_SIZE;

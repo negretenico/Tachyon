@@ -18,5 +18,9 @@ export namespace Stats {
 		std::size_t add(double value);
 		double getMean() const;
 		double getVariance() const;
+		double getCount()const {
+			return count;
+		}
+		std::optional<double> getZscore(double value) const;
 	};
 }
