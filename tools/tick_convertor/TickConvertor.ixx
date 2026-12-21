@@ -6,9 +6,9 @@ export namespace TickConvertor {
 	// we want to convert our .ticks file to in memory representaiton of Trades so we can 
 	// use it for benchmarking of our statgies 
 
-	std::optional< Trades> ReadTicksUsingWindowsAPI();
+	std::optional< MarketTrades> ReadTicksUsingWindowsAPI();
 	//std::optional< Trades> ReadTicksUsingEmbedded();
-	std::optional< Trades> ReadTicksUsingFStream();
+	std::optional< MarketTrades> ReadTicksUsingFStream();
 	std::optional< TickHeader> ReadTickHeader();
-	std::optional<Trades> ReadTicksUsingWindowsMapViewOfFile();
+	std::optional<MarketTrades> ReadTicksUsingWindowsMapViewOfFile();
 }

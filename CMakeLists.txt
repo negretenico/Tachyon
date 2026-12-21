@@ -38,6 +38,7 @@ file(GLOB_RECURSE SRC_MODULES CONFIGURE_DEPENDS "src/*.ixx")
 file(GLOB_RECURSE TOOL_SOURCES CONFIGURE_DEPENDS "tools/*.cpp")
 file(GLOB_RECURSE TOOL_MODULES CONFIGURE_DEPENDS "tools/*.ixx")
 file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS "test/*.cpp")
+file(GLOB_RECURSE TEST_MODULES CONFIGURE_DEPENDS "test/*.ixx")
 file(GLOB_RECURSE BENCH_SOURCES CONFIGURE_DEPENDS "bench/*.cpp")
 file(GLOB_RECURSE BENCH_MODULES CONFIGURE_DEPENDS "bench/*.ixx")
 
@@ -52,9 +53,11 @@ endif()
 # Main executable (inherits Model and tool modules from TachyonCore)
 add_executable(Tachyon "src/main.cpp")
 target_link_libraries(Tachyon PRIVATE TachyonCore)
+set_property(TARGET Tachyon PROPERTY COMPILE_WARNING_AS_ERROR ON)
 
 # Benchmarks
 add_executable(TachyonBenchMark ${BENCH_SOURCES})
+set_property(TARGET TachyonBenchMark PROPERTY COMPILE_WARNING_AS_ERROR ON)
 if(BENCH_MODULES)
     target_sources(TachyonBenchMark PRIVATE FILE_SET CXX_MODULES FILES ${BENCH_MODULES})
 endif()
@@ -62,7 +65,13 @@ target_link_libraries(TachyonBenchMark PRIVATE TachyonCore benchmark::benchmark_
 
 # Tests
 add_executable(TachyonTests ${TEST_SOURCES})
+set_property(TARGET TachyonTests PROPERTY COMPILE_WARNING_AS_ERROR ON)
+
+if(TEST_MODULES)
+    target_sources(TachyonTests PRIVATE FILE_SET CXX_MODULES FILES ${TEST_MODULES})
+endif()
 target_link_libraries(TachyonTests PRIVATE TachyonCore Catch2::Catch2WithMain)
+
 
 # Custom run commands
 foreach(TARGET_NAME Tachyon TachyonTests TachyonBenchMark)
