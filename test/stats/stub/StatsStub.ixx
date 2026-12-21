@@ -6,7 +6,7 @@ export namespace Stats::Stubs {
 		double mean = 0.0;
 		double sd = 1.0;
 
-		std::optional<double> getZscore(double x) const {
+		std::optional<double> getZScore(double x) const {
 			return (x - mean) / sd;
 		}
 	};

@@ -1,12 +1,17 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-import large_quantity_spike;
-import large_quantity_fixtures;
+import deviation_detector;
+import deviation_detector_fixtures;
+import model;
 using Catch::Matchers::WithinAbs;
+using namespace Model::Detectors;
+
 using namespace Fixtures::LargeQuantitySpike;
 
 SCENARIO("Traders are alerted when an unusually large order hits the market") {
-	const auto detector = Detectors::LargeQuantitySpike{};
+
+	const auto detector = Detectors::DeviationDetector<&Trade::quantity, DetectorKind::LargeQuantitySpike>{};
+
 
 	GIVEN("trades on BTC are usually around 1 lot") {
 		WHEN("a slightly bigger trade comes in") {

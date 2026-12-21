@@ -1,4 +1,4 @@
-export module large_quantity_fixtures;
+export module deviation_detector_fixtures;
 import model;
 import stats_stub;
 import detectors_constants;
