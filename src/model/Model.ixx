@@ -61,16 +61,27 @@ export namespace Model {
 			static constexpr Builder builder() {
 				return Builder{};
 			}
-
-			SymbolID symbol{};
-			TradeID tradeId{};
-			double price{ 0.0 };
-			double quantity{ 0.0 };
+			SymbolID getSymbol() const {
+				return symbol;
+			}
+			TradeID getTradeID() const {
+				return tradeId;
+			}
+			double getPrice() const {
+				return price;
+			}
+			double getQuantity() const {
+				return quantity;
+			}
 
 		private:
 			constexpr Trade(SymbolID s, TradeID id, double p, double q)
 				: symbol(s), tradeId(id), price(p), quantity(q) {
 			}
+			SymbolID symbol{};
+			TradeID tradeId{};
+			double price{ 0.0 };
+			double quantity{ 0.0 };
 		};
 
 		//this is our output to tell callers, hey something potentially happened with this trade, maybe do soemtihgn

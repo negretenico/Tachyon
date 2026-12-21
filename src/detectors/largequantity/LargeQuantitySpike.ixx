@@ -14,19 +14,19 @@ export namespace Detectors {
 		LargeQuantitySpike() = default;
 		template <RollingStats Stats>
 		std::optional<Model::Detectors::Signal> evaluate(const Model::Detectors::Trade& trade, const Stats& stats) const {
-			const auto normalized_quantity = normalize(trade.quantity);
+			const auto normalized_quantity = normalize(trade.getQuantity());
 			if (!normalized_quantity.has_value()) {
 				return std::nullopt;
 			}
 
-			const auto zscore = stats.getZscore(trade.quantity);
+			const auto zscore = stats.getZscore(trade.getQuantity());
 			if (!zscore.has_value() || *zscore < threshold) {
 				return std::nullopt;
 			}
 
 			return Model::Detectors::Signal{
-				trade.symbol,
-				trade.tradeId,
+				trade.getSymbol(),
+				trade.getTradeID(),
 				Model::Detectors::DetectorKind::LargeQuantitySpike,
 				*zscore,
 				*normalized_quantity
