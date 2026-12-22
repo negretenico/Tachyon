@@ -27,7 +27,7 @@ namespace Stats {
 		}
 		return variance;
 	}
-	std::optional<double> Finch::getZscore(double value) const {
+	std::optional<double> Finch::getZScore(double value) const {
 		if (count == 0) {
 			return std::nullopt;
 		}

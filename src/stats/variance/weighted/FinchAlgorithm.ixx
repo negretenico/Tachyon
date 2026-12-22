@@ -21,6 +21,6 @@ export namespace Stats {
 		double getCount()const {
 			return count;
 		}
-		std::optional<double> getZscore(double value) const;
+		std::optional<double> getZScore(double value) const;
 	};
 }
