@@ -6,7 +6,8 @@ import benchmark_deviation_detector_fixtures;
 
 using namespace Model::Detectors;
 constexpr double ALPHA = 0.5;
-
+constexpr auto REPITIONS_UPPER_BOUND = 10'000;
+constexpr auto REPITIONS_LOWER_BOUND = 1;
 
 template <auto MemberPtr, DetectorKind Kind>
 static void BM_DeviationDetector(benchmark::State& state) {
@@ -26,11 +27,11 @@ static void BM_DeviationDetector(benchmark::State& state) {
 BENCHMARK(BM_DeviationDetector<&Trade::quantity, DetectorKind::LargeQuantitySpike>)
 ->Name("BM_DeviationDetector_Quantity")
 ->RangeMultiplier(10)
-->Range(1, 1'000'000)
+->Range(REPITIONS_UPPER_BOUND, REPITIONS_UPPER_BOUND)
 ->Apply(TachyonBenchMarkHarness::ApplyDefaults);
 
 BENCHMARK(BM_DeviationDetector<&Trade::price, DetectorKind::LargePriceSpike>)
 ->Name("BM_DeviationDetector_Price")
 ->RangeMultiplier(10)
-->Range(1, 1'000'000)
+->Range(REPITIONS_UPPER_BOUND, REPITIONS_UPPER_BOUND)
 ->Apply(TachyonBenchMarkHarness::ApplyDefaults);
