@@ -1,51 +1,51 @@
 #include <benchmark/benchmark.h>
 import tachyon_bench_harness;
 import finch_algo;
+import benchmark_finch_algo_fixtures;
 import std;
 constexpr double ALPHA = 0.5;
-
-namespace BenchMarkFixtures {
-	std::vector<double>  generateSamples(std::size_t size) {
-		static thread_local std::mt19937_64 rng{ 44 };
-		std::uniform_real_distribution<double> dist(0.0, 1.0);
-
-		std::vector<double> result(size);
-		std::ranges::generate(result, [&] { return dist(rng); });
-		return result;
-	}
-}
-
+constexpr auto REPITIONS_UPPER_BOUND = 10'000;
+constexpr auto REPITIONS_LOWER_BOUND = 1;
 static void BM_FinchAddSample(benchmark::State& state) {
-	auto finch = Stats::Finch(ALPHA);
+	auto samples = BenchMarkFixtures::getSampleSlice(state.range(0));
+
 	for (auto _ : state) {
-		auto samples = BenchMarkFixtures::generateSamples(state.range(0));
+		auto finch = Stats::Finch(ALPHA);
+
 		for (auto sample : samples) {
-			auto result = finch.add(sample);
-			benchmark::DoNotOptimize(result);
+			finch.add(sample);
 		}
-		state.SetItemsProcessed(state.iterations() * samples.size());
+		benchmark::DoNotOptimize(finch);
+
 	}
+	state.SetItemsProcessed(state.iterations() * samples.size());
+
 }
 static void BM_FinchGetZScore(benchmark::State& state) {
-	auto finch = Stats::Finch(ALPHA);
-	finch.add(1.0);
+	auto samples = BenchMarkFixtures::getSampleSlice(state.range(0));
 	for (auto _ : state) {
-		auto samples = BenchMarkFixtures::generateSamples(state.range(0));
+		state.PauseTiming();
+		auto finch = Stats::Finch(ALPHA);
 		for (auto sample : samples) {
-			auto result = finch.getZScore(sample);
-			benchmark::DoNotOptimize(result);
+			finch.add(sample);
 		}
-		state.SetItemsProcessed(state.iterations() * samples.size());
+		state.ResumeTiming();
+		for (auto sample : samples) {
+			finch.getZScore(sample);
+		}
+		benchmark::DoNotOptimize(finch);
 	}
+	state.SetItemsProcessed(state.iterations() * samples.size());
+
 }
 BENCHMARK(BM_FinchAddSample)
 ->Name("FinchAddSample")
 ->RangeMultiplier(10)
-->Range(1, 1'000'000)
+->Range(REPITIONS_LOWER_BOUND, REPITIONS_UPPER_BOUND)
 ->Apply(TachyonBenchMarkHarness::ApplyDefaults);
 
 BENCHMARK(BM_FinchGetZScore)
 ->Name("FinchGetZScore")
 ->RangeMultiplier(10)
-->Range(1, 1'000'000)
+->Range(REPITIONS_LOWER_BOUND, REPITIONS_UPPER_BOUND)
 ->Apply(TachyonBenchMarkHarness::ApplyDefaults);
