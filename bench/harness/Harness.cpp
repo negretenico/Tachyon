@@ -28,7 +28,7 @@ auto calculate_percentile = [](std::vector<double>v, double percentile) -> doubl
 void TachyonBenchMarkHarness::ApplyDefaults(benchmark::internal::Benchmark* b) {
 	b->UseRealTime()
 		->MinWarmUpTime(0.25)
-		->Repetitions(10)
+		->Repetitions(5)
 		->ReportAggregatesOnly(true)
 		->ComputeStatistics("Min", [](auto& v) { return *std::min_element(v.begin(), v.end()); })
 		->ComputeStatistics("Max", [](auto& v) { return *std::max_element(v.begin(), v.end()); })
