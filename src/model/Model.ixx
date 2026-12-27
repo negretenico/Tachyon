@@ -82,4 +82,50 @@ export namespace Model {
 			double transformed_value;
 		};
 	}
+	namespace Decisions {
+		enum class Action : std::uint8_t {
+			Buy,
+			Sell
+		};
+
+		struct Decision {
+		public:
+			class Builder {
+			public:
+				constexpr Builder& symbol(Detectors::SymbolID s) {
+					symbol_ = s;
+					return *this;
+				}
+				constexpr Builder& tradeID(Detectors::TradeID id) {
+					tradeId_ = id;
+					return *this;
+				}
+				constexpr Builder& action(Action a) {
+					action_ = a;
+					return *this;
+				}
+				constexpr Decision build() const {
+					return Decision{ symbol_, tradeId_, action_ };
+				}
+
+			private:
+				Detectors::SymbolID symbol_{};
+				Detectors::TradeID tradeId_{};
+				Action action_{ Action::Buy };
+			};
+
+			static constexpr Builder builder() {
+				return Builder{};
+			}
+
+			Detectors::SymbolID symbol{};
+			Detectors::TradeID tradeId{};
+			Action action{ Action::Buy };
+			constexpr bool operator==(const Decision&) const = default;
+		private:
+			constexpr Decision(Detectors::SymbolID s, Detectors::TradeID id, Action a)
+				: symbol(s), tradeId(id), action(a) {
+			}
+		};
+	}
 }
