@@ -1,10 +1,25 @@
 ﻿import std;
+import model;
+
 import tachyon_source;
+
 import tachyon_transform;
+import tachyon_opt_utils;
 import tachyon_transform_deviation;
+
+import tachyon_sink;
+
 using namespace Pipeline::Source;
+
 using namespace Pipeline::Transform;
 using namespace Pipeline::Transform::Deviation;
+
+using namespace Pipeline::Opt;
+
+using namespace Pipeline::Sink::Print;
+
+using namespace Model::Detectors;
+
 int main()
 {
 
@@ -21,11 +36,12 @@ int main()
 	if (!trades.has_value()) {
 		return 1;
 	}
-	auto new_trades = (*trades)
+	auto signals = (*trades)
 		| std::views::transform(MarketTradeToTrade)
+		| std::views::transform(TradeToDeviationSignal)
+		| std::views::filter(HasValue<Signal>)
+		| std::views::transform(Unwrap<Signal>)
 		| std::views::take(3);
-	for (auto trade : new_trades) {
-		std::println("Trade {}", trade.symbol);
-	}
+	std::ranges::for_each(signals, PrintSignal);
 	return 0;
 }
