@@ -7,7 +7,7 @@ using namespace Pipeline::Transform::Deviation;
 SCENARIO("TradeToDeviationSignal") {
 	GIVEN("I have warmed up detector") {
 		for (auto i = 0uz; i < 1'000; i++) {
-			auto sign = TradeToDeviationSignal(WARMUP_TRADE);
+			auto sign = TradeToDeviationSignal(i % 2 == 0 ? WARMUP_TRADE_A : WARMUP_TRADE_B);
 		}
 		WHEN("I have a trade BTC with a large quantity") {
 			THEN("I should get a positive signal") {
