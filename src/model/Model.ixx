@@ -15,7 +15,7 @@ export namespace Model {
 		std::uint64_t tradeId;
 		double price;
 		double quantity;
-		char  symbol[2];
+		char  symbol[8];
 		bool isBuyerMarketMaker;
 	};
 	using MarketTrades = std::vector<MarketTrade>;
