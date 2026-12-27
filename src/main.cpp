@@ -21,6 +21,16 @@ static void GoOverEachTrades(const MarketTrades& trades) {
 	}
 }
 
+const Detectors::Trade transform(const MarketTrade& trade) {
+	auto SymbolToID = [&trade]() {
+		std::size_t idx = std::hash<std::string_view>{}(trade.symbol) & (Constants::NUMBER_OF_THEORETICAL_SYMBOLS - 1);
+
+		return;
+		};
+	return Detectors::Trade::builder().build();
+}
+
+
 int main()
 {
 	const auto largeQuantityDetector = GetQuantityDeviationDetecor();
