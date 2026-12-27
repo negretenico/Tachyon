@@ -13,7 +13,6 @@ export namespace Pipeline::Transform::Deviation {
 	//hate this, lets try to tempalte this later somethign using memebr poitners maybe?
 	std::optional< Signal> TradeToDeviationSignal(const Trade& trade) {
 		static StatsHolder quantityStats{};
-		static StatsHolder priceStats{};
 		auto& finchForQuantity = quantityStats.getStats(trade.symbol);
 		const auto potentialQuantitySignal = largeQuantityDetector.evaluate(trade, finchForQuantity);
 		if (potentialQuantitySignal.has_value()) {
@@ -21,7 +20,8 @@ export namespace Pipeline::Transform::Deviation {
 		}
 		finchForQuantity.add(trade.quantity);
 
-		auto& finchForPrice = quantityStats.getStats(trade.symbol);
+		static StatsHolder priceStats{};
+		auto& finchForPrice = priceStats.getStats(trade.symbol);
 		const auto potentialPriceSignal = largePriceDetector.evaluate(trade, finchForPrice);
 		if (potentialPriceSignal.has_value()) {
 			return *potentialPriceSignal;
