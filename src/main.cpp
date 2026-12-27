@@ -1,12 +1,13 @@
 ﻿import std;
 import tachyon_source;
-import tachyon_deviation_detector_config;
-using namespace Tachyon::DeviationConfig;
+import tachyon_transform;
+import tachyon_transform_deviation;
 using namespace Pipeline::Source;
+using namespace Pipeline::Transform;
+using namespace Pipeline::Transform::Deviation;
 int main()
 {
-	const auto largeQuantityDetector = GetQuantityDeviationDetecor();
-	const auto largePriceDetector = GetPriceDeviationDetecor();
+
 	//1. Read in trades
 	//2. 
 	// a. go Over each trade 
@@ -19,6 +20,12 @@ int main()
 	const auto trades = ReadInTrades();
 	if (!trades.has_value()) {
 		return 1;
+	}
+	auto new_trades = (*trades)
+		| std::views::transform(MarketTradeToTrade)
+		| std::views::take(3);
+	for (auto trade : new_trades) {
+		std::println("Trade {}", trade.symbol);
 	}
 	return 0;
 }

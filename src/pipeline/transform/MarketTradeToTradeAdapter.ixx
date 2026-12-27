@@ -5,7 +5,7 @@ import tachyon_symbol_registry;
 using namespace Tachyon::Registry;
 using namespace Model;
 export namespace Pipeline::Transform {
-	Detectors::Trade MarketTradeToTrade(MarketTrade& trade) {
+	Detectors::Trade MarketTradeToTrade(const MarketTrade& trade) {
 		static SymbolRegistry registry;
 		Detectors::SymbolID symbol = registry.getSymbol(trade.symbol);
 		return Detectors::Trade::builder()
