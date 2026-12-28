@@ -35,8 +35,6 @@ int main()
 		| std::views::transform(TradeToDeviationSignal)
 		| std::views::filter(HasValue<Signal>)
 		| std::views::transform(Unwrap<Signal>)
-		| std::views::transform(SignalToDecision)
-		| std::views::take(3);
-	std::ranges::for_each(signals, PrintSink);
+		| std::views::transform(SignalToDecision);
 	return 0;
 }
