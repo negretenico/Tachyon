@@ -8,7 +8,7 @@ import std;
 void TachyonBenchMarkHarness::PinToCore(short core) {
 	Win32::SYSTEM_INFO sysInfo;
 	Win32::GetSystemInfo(&sysInfo);
-	auto mask = static_cast<Win32::DWORD>(1) << core;   // or Win32:: equivalent
+	auto mask = static_cast<Win32::DWORD>(1) << core;
 
 	bool didWePinOurThreads = Win32::SetProcessAffinityMask(Win32::GetCurrentProcess(), mask);
 	if (!didWePinOurThreads) {
