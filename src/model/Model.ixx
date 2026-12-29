@@ -17,6 +17,8 @@ export namespace Model {
 		double quantity;
 		char  symbol[4];
 		bool isBuyerMarketMaker;
+		constexpr bool operator==(const MarketTrade&) const = default;
+
 	};
 	using MarketTrades = std::vector<MarketTrade>;
 	namespace Detectors {
