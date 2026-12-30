@@ -5,6 +5,9 @@ module tachyon_bench_harness;
 import win32_adapter;
 import tachyon_bench_harness;
 import std;
+import tachyon_logger;
+using Tachyon::Logging::logger;
+
 void TachyonBenchMarkHarness::PinToCore(short core) {
 	Win32::SYSTEM_INFO sysInfo;
 	Win32::GetSystemInfo(&sysInfo);
@@ -14,7 +17,7 @@ void TachyonBenchMarkHarness::PinToCore(short core) {
 	if (!didWePinOurThreads) {
 		throw std::logic_error("We could not pin our threads");
 	}
-	std::println("Pinned to core {}", core);
+	logger.info("Pinned to core {}", core);
 }
 
 

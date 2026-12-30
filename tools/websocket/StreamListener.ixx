@@ -55,7 +55,7 @@ export namespace Tachyon::Network::WebSocketStream::Listener {
 
 		Chain connect(std::string host, int port = internet_default_https_port) {
 			if (!session) {
-				return std::unexpected(WebsocketError{WebsocketError::FAILED_TO_ESTABLISH_SESSION});
+				return std::unexpected(WebsocketError{ WebsocketError::FAILED_TO_ESTABLISH_SESSION });
 			}
 			auto wide = std::wstring(host.begin(), host.end());
 			connection = WinHttpConnect(
@@ -65,7 +65,7 @@ export namespace Tachyon::Network::WebSocketStream::Listener {
 				ZERO
 			);
 			if (!connection) {
-				return std::unexpected(WebsocketError{WebsocketError::FAILED_TO_ESTABLISH_CONNECTION, GetLastError()});
+				return std::unexpected(WebsocketError{ WebsocketError::FAILED_TO_ESTABLISH_CONNECTION, GetLastError() });
 			}
 			return this;
 		}
@@ -82,21 +82,21 @@ export namespace Tachyon::Network::WebSocketStream::Listener {
 				winhttp_flag_secure
 			);
 			if (!httpRequest) {
-				return std::unexpected(WebsocketError{WebsocketError::FAILED_TO_OPEN_REQUEST, GetLastError()});
+				return std::unexpected(WebsocketError{ WebsocketError::FAILED_TO_OPEN_REQUEST, GetLastError() });
 			}
 			WinHttpSetOption(httpRequest, winhttp_option_upgrade_to_web_socket, nullptr, 0);
 			if (!WinHttpSendRequest(httpRequest, winhttp_no_additional_headers, 0, nullptr, 0, 0, 0)) {
-				return std::unexpected(WebsocketError{WebsocketError::FAILED_TCP_HANDSHAKE, GetLastError()});
+				return std::unexpected(WebsocketError{ WebsocketError::FAILED_TCP_HANDSHAKE, GetLastError() });
 			}
 			if (!WinHttpReceiveResponse(httpRequest, nullptr)) {
-				return std::unexpected(WebsocketError{WebsocketError::FAILED_TCP_HANDSHAKE, GetLastError()});
+				return std::unexpected(WebsocketError{ WebsocketError::FAILED_TCP_HANDSHAKE, GetLastError() });
 			}
 			websocket = WinHttpWebSocketCompleteUpgrade(httpRequest, 0);
 			DWORD upgradeError = GetLastError();
 			WinHttpCloseHandle(httpRequest);
 			httpRequest = nullptr;
 			if (!websocket) {
-				return std::unexpected(WebsocketError{WebsocketError::FAILED_TO_UPGRADE_TO_WEBSOCKET, upgradeError});
+				return std::unexpected(WebsocketError{ WebsocketError::FAILED_TO_UPGRADE_TO_WEBSOCKET, upgradeError });
 			}
 			return this;
 		}
@@ -109,7 +109,7 @@ export namespace Tachyon::Network::WebSocketStream::Listener {
 				static_cast<DWORD>(subscriptionPayload.size())
 			);
 			if (result != error_success) {
-				return std::unexpected(WebsocketError{WebsocketError::FAILED_TO_SEND_SUBSCRIPTION, result});
+				return std::unexpected(WebsocketError{ WebsocketError::FAILED_TO_SEND_SUBSCRIPTION, result });
 			}
 			return this;
 		}
@@ -131,10 +131,10 @@ export namespace Tachyon::Network::WebSocketStream::Listener {
 				);
 
 				if (status != error_success) {
-					return std::unexpected(WebsocketError{WebsocketError::RECEIVE_FAILED, status});
+					return std::unexpected(WebsocketError{ WebsocketError::RECEIVE_FAILED, status });
 				}
 				if (bufferType == winhttp_web_socket_close_buffer_type) {
-					return std::unexpected(WebsocketError{WebsocketError::CONNECTION_CLOSED});
+					return std::unexpected(WebsocketError{ WebsocketError::CONNECTION_CLOSED });
 				}
 
 				message.insert(message.end(), buffer.data(), buffer.data() + bytesRead);

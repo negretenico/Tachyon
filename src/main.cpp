@@ -15,6 +15,9 @@ import tachyon_opt_utils;
 
 import tachyon_websocket_stream_listener;
 import tachyon_ds_spsc_ring_buffer;
+import tachyon_transform_binance;
+import tachyon_logger;
+
 
 using namespace Pipeline::Source;
 
@@ -31,6 +34,7 @@ using namespace Model;
 
 using namespace Tachyon::Network::WebSocketStream::Listener;
 using namespace Tachyon::DataStructures;
+using Tachyon::Logging::logger;
 
 
 
@@ -52,11 +56,7 @@ int main()
 
 	SPSC_RingBuffer<MarketTrade> buffer{};
 
-	auto decoder = [](std::span<const char> bytes) -> MarketTrade {
-		MarketTrade trade{};
-		std::memcpy(&trade, bytes.data(), sizeof(MarketTrade));
-		return trade;
-		};
+	auto decoder = Pipeline::Transform::Binance::decodeBinanceTrade;
 
 	WebsocketSubscriptionClient<MarketTrade> client{
 		"Tachyon",
@@ -72,15 +72,40 @@ int main()
 		return 1;
 	}
 
-	std::jthread producer{ [&client, &buffer](std::stop_token stop) {
+	std::condition_variable_any cv;
+
+	std::jthread producer{ [&client, &buffer,&cv](std::stop_token stop) {
 		while (!stop.stop_requested()) {
 			auto trade = client.receive();
-			std::println("Trade {}", trade.has_value());
+			logger.info("Receieved trade {}", *trade);
+
 			if (trade.has_value()) {
-				buffer.push(trade.value());
+				buffer.push(*trade);
+				continue;
+				}
+			logger.error("Could not process trade, found error:{}", trade.error());
 			}
 		}
-	} };
-	std::this_thread::sleep_for(std::chrono::seconds(2));
+	};
+	std::jthread consumer{ [&buffer](std::stop_token) {
+			while (true) {
+				auto tradeOpt = buffer.pop();
+				if (!tradeOpt.has_value()) {
+					return;
+				}
+				logger.info("Receieved trade {}", *tradeOpt);
+				auto decisionView = std::views::single(tradeOpt)
+					| std::views::filter(HasValue<MarketTrade>)
+					| std::views::transform(Unwrap<MarketTrade>)
+					| std::views::transform(MarketTradeToTrade)
+					| std::views::transform(TradeToDeviationSignal)
+					| std::views::filter(HasValue<Signal>)
+					| std::views::transform(Unwrap<Signal>)
+					| std::views::transform(SignalToDecision);
+				std::ranges::for_each(decisionView, PrintSink);
+			}
+		}
+	};
+	std::this_thread::sleep_for(std::chrono::seconds(10));
 	return 0;
 }

@@ -27,8 +27,13 @@ FetchContent_Declare(
   GIT_REPOSITORY https://github.com/catchorg/Catch2.git
   GIT_TAG        v3.7.1
 )
+FetchContent_Declare(
+  Glaze
+  GIT_REPOSITORY https://github.com/stephenberry/glaze
+  GIT_TAG        v9.1.0
+)
 
-FetchContent_MakeAvailable(benchmark Catch2)
+FetchContent_MakeAvailable(benchmark Catch2 Glaze)
 
 # Gather all sources and modules automatically
 file(GLOB_RECURSE SRC_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
@@ -49,7 +54,7 @@ set(ALL_CORE_MODULES ${SRC_MODULES} ${TOOL_MODULES})
 if(ALL_CORE_MODULES)
     target_sources(TachyonCore PUBLIC FILE_SET CXX_MODULES FILES ${ALL_CORE_MODULES})
 endif()
-target_link_libraries(TachyonCore PUBLIC winhttp)
+target_link_libraries(TachyonCore PUBLIC winhttp glaze::glaze)
 
 # Main executable (inherits Model and tool modules from TachyonCore)
 add_executable(Tachyon "src/main.cpp")
