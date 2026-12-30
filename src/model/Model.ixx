@@ -15,7 +15,7 @@ export namespace Model {
 		std::uint64_t tradeId;
 		double price;
 		double quantity;
-		char  symbol[4];
+		char  symbol[12];
 		bool isBuyerMarketMaker;
 		constexpr bool operator==(const MarketTrade&) const = default;
 
