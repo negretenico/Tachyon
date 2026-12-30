@@ -27,7 +27,7 @@ export namespace Pipeline::Transform::Binance {
 		std::string_view json{ bytes.data(), bytes.size() };
 		BinanceTrade trade{};
 		auto error = glz::read<glz::opts{ .error_on_unknown_keys = false }>(trade, json);
-		if (error) {
+		if (error || trade.s.empty()) {
 			return MarketTrade{};
 		}
 		return BinanceTradeToMarketTrade(trade);
