@@ -63,12 +63,16 @@ export namespace Tachyon::Application::Runner::Live {
 		auto consumeFromMarketAndProduce = [&](std::stop_token stop) {
 			while (!stop.stop_requested()) {
 				auto trade = client.receive();
-				if (trade.has_value()) {
-					buffer.push(*trade);
-					cv.notify_one();
+				if (!trade.has_value()) {
+					logger.error("Could not process trade, found error:{}", trade.error());
 					continue;
 				}
-				logger.error("Could not process trade, found error:{}", trade.error());
+				if (trade->symbol[0] == '\0') {
+					logger.warn("Could not process trade came to us with no symbol, Trade, {}", *trade);
+					continue;
+				}
+				buffer.push(*trade);
+				cv.notify_one();
 			}
 			};
 
@@ -76,7 +80,6 @@ export namespace Tachyon::Application::Runner::Live {
 			while (!stop.stop_requested()) {
 				auto tradeOpt = buffer.pop();
 				if (!tradeOpt.has_value()) {
-					logger.warn("Did not get any trade, waiting...");
 					std::unique_lock lock{ mtx };
 					cv.wait(lock);
 					continue;
@@ -95,5 +98,6 @@ export namespace Tachyon::Application::Runner::Live {
 			};
 		std::jthread producer{ consumeFromMarketAndProduce };
 		std::jthread consumer{ consumeFromProducerAndLog };
+		std::this_thread::sleep_for(std::chrono::seconds(10));
 	}
 }
