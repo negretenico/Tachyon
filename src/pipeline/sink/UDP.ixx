@@ -3,6 +3,7 @@ import model;
 import tachyon_udp_client;
 import std;
 import tachyon_logger;
+import tachyon_formater; 
 
 using Tachyon::Logging::logger;
 using Tachyon::Network::UDP::Broadcaster::client;
@@ -17,10 +18,8 @@ export namespace Pipeline::Sink::UDP {
 				static_cast<int>(ready.error().kind), ready.error().code);
 			return;
 		}
-		logger.info("Sending Over the network:: {}", sink);
 		std::ignore = client.send(sink)
-			.transform([](int bytes) { logger.info("Sent {} bytes", bytes); })
-			.or_else([](UDP_Error err) -> std::expected<void, UDP_Error> {
+			.or_else([](UDP_Error err) -> std::expected<int, UDP_Error> {
 			logger.error("UDP send failed (kind: {}, code: {})",
 				static_cast<int>(err.kind), err.code);
 			return std::unexpected(err);

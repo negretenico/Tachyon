@@ -66,6 +66,10 @@ cmake --build out/build/x64-release --target run-tests
 ./out/build/x64-release/TachyonBenchMark.exe
 ```
 
+```bash
+./out/build/x64-release/TachyonBenchMark.exe --benchmark_filter=BM_{TestName}
+```
+
 Or via CMake:
 
 ```bash

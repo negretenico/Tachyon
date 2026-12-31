@@ -1,5 +1,6 @@
 export module tachyon_logger;
 import std;
+export import tachyon_formater;
 
 export namespace Tachyon::Logging {
 	struct Logger {
