@@ -60,7 +60,7 @@ set(ALL_CORE_MODULES ${SRC_MODULES} ${TOOL_MODULES})
 if(ALL_CORE_MODULES)
     target_sources(TachyonCore PUBLIC FILE_SET CXX_MODULES FILES ${ALL_CORE_MODULES})
 endif()
-target_link_libraries(TachyonCore PUBLIC winhttp glaze::glaze CLI11::CLI11)
+target_link_libraries(TachyonCore PUBLIC winhttp ws2_32 glaze::glaze CLI11::CLI11)
 
 # Main executable (inherits Model and tool modules from TachyonCore)
 add_executable(Tachyon "src/main.cpp")

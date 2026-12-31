@@ -1,6 +1,10 @@
 module;
+#define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
 #include <winhttp.h>
+#include <winsock2.h>
+#include <ws2tcpip.h>
+
 export module win32_adapter;
 
 export namespace Win32 {
@@ -109,4 +113,29 @@ export namespace Win32 {
 	constexpr auto ctrl_c_event = CTRL_C_EVENT;
 	constexpr auto ctrl_break_event = CTRL_BREAK_EVENT;
 	constexpr auto ctrl_close_event = CTRL_CLOSE_EVENT;
+
+
+	using ::WSADATA;
+	using ::SOCKET;
+	using ::sockaddr_in;
+	using ::sockaddr;
+	using ::WSAStartup;
+	using ::socket;
+	using ::WSACleanup;
+	using ::inet_pton;
+	using ::sendto;
+	using ::closesocket;
+	using ::htons;
+	using ::setsockopt;
+	using ::WSAGetLastError;
+	constexpr auto invalid_socket = INVALID_SOCKET;
+	constexpr auto af_inet = AF_INET;
+	constexpr auto sock_dgram = SOCK_DGRAM;
+	constexpr auto ipproto_udp = IPPROTO_UDP;
+	constexpr auto socket_error = SOCKET_ERROR;
+	constexpr auto sol_socket = SOL_SOCKET;
+	constexpr auto so_broadcast = SO_BROADCAST;
+	constexpr WORD make_word(unsigned char low, unsigned char high) noexcept {
+		return MAKEWORD(low, high);
+	}
 }

@@ -11,6 +11,7 @@ import tachyon_transform_deviation;
 import tachyon_transform_decision;
 
 import tachyon_sink;
+import tachyon_sink_udp;
 
 import tachyon_opt_utils;
 
@@ -30,6 +31,7 @@ using namespace Pipeline::Transform::Decision;
 using namespace Pipeline::Opt;
 
 using namespace Pipeline::Sink::Print;
+using namespace Pipeline::Sink::UDP;
 
 using namespace Model::Detectors;
 using namespace Model;
@@ -97,6 +99,7 @@ export namespace Tachyon::Application::Runner::Live {
 					| std::views::transform(Unwrap<Signal>)
 					| std::views::transform(SignalToDecision);
 				std::ranges::for_each(decisionView, PrintSink);
+				std::ranges::for_each(decisionView, UDPSink);
 			}
 			};
 
