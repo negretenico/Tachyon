@@ -12,7 +12,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 project("Tachyon" LANGUAGES CXX)
 
-include(FetchContent)
+include(FetchContent) 
 
 set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
 
@@ -33,7 +33,13 @@ FetchContent_Declare(
   GIT_TAG        v9.1.0
 )
 
-FetchContent_MakeAvailable(benchmark Catch2 Glaze)
+FetchContent_Declare(
+    cli11
+    GIT_REPOSITORY https://github.com/CLIUtils/CLI11/
+    GIT_TAG v2.7.2
+)
+
+FetchContent_MakeAvailable(benchmark Catch2 Glaze cli11)
 
 # Gather all sources and modules automatically
 file(GLOB_RECURSE SRC_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
@@ -54,7 +60,7 @@ set(ALL_CORE_MODULES ${SRC_MODULES} ${TOOL_MODULES})
 if(ALL_CORE_MODULES)
     target_sources(TachyonCore PUBLIC FILE_SET CXX_MODULES FILES ${ALL_CORE_MODULES})
 endif()
-target_link_libraries(TachyonCore PUBLIC winhttp glaze::glaze)
+target_link_libraries(TachyonCore PUBLIC winhttp glaze::glaze CLI11::CLI11)
 
 # Main executable (inherits Model and tool modules from TachyonCore)
 add_executable(Tachyon "src/main.cpp")
@@ -90,11 +96,13 @@ foreach(TARGET_NAME Tachyon TachyonTests TachyonBenchMark)
     )
 endforeach()
 
+set(TACHYON_MODE "all" CACHE STRING "Default run mode (static, live, all)")
+
 add_custom_target(run-app
-    COMMAND Tachyon
+    COMMAND Tachyon --mode ${TACHYON_MODE}
     DEPENDS Tachyon
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-    COMMENT "Running Tachyon..."
+    COMMENT "Running Tachyon --mode ${TACHYON_MODE}..."
 )
 
 add_custom_target(run-tests 

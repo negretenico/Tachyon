@@ -6,16 +6,59 @@ Built with C++23 modules, `import std;`, and compiled with MSVC on Windows.
 
 ## Architecture
 
+### Pipeline
+
 ```
-order.tick (mmap)
-    |
-    v
 MarketTrade -(MarketTradeToTrade)-> Trade -(TradeToDeviationSignal)-> Signal -(SignalToDecision)-> Decision
 ```
 
 The pipeline is a sequential `std::views::transform` chain. Each trade flows through every stage before the next trade enters. There is no batching and no threading on the hot path -- this measures per-trade latency, not throughput.
 
 **Anomaly detection** uses an exponentially weighted moving variance (Finch algorithm, alpha=0.5) with a 3-sigma z-score threshold. Two detectors run per trade: one on quantity, one on price. Both apply `std::log` normalization before scoring.
+
+### Execution modes
+
+Tachyon supports two pipeline modes, selected via CLI (`--mode static|live|all`):
+
+- **Static** — reads historical tick data from `order.tick` via `MapViewOfFile`, runs the transform chain synchronously, and exits.
+- **Live** — connects to Binance via WebSocket, streams real-time trades through a producer/consumer pair linked by an SPSC ring buffer, and runs the transform chain on the consumer thread.
+
+### Process control flow
+
+```
+main
+ |
+ ├─ parse CLI args
+ ├─ install Ctrl+C shutdown handler (SetConsoleCtrlHandler)
+ ├─ spawn application jthread ──┐
+ |                              |
+ |                     PipelineContext { stop_token }
+ |                              |
+ |                       Run(mode, ctx)
+ |                              |
+ |                   ┌──────────┴──────────┐
+ |                Static               Live
+ |              (synchronous)             |
+ |                              ┌─────────┴─────────┐
+ |                          producer             consumer
+ |                        (jthread)             (jthread)
+ |                     websocket recv ──SPSC──> transform chain
+ |                              |                   |
+ |                              └─────────┬─────────┘
+ |                                   join() blocks
+ |                                   LiveMarketPipeline()
+ |                                   blocks until stop
+ |
+ └─ waitForShutdown() ← blocks on atomic_flag::wait()
+```
+
+The key design: `main` creates a `jthread` whose stop token is wrapped in a `PipelineContext` and passed down to all pipelines. The live pipeline's producer and consumer threads loop on this context stop token, **not** their own jthread stop tokens. This means:
+
+1. `LiveMarketPipeline()` blocks on `join()` — the producer/consumer threads keep running because nothing has requested stop on the context token.
+2. `main` blocks on `waitForShutdown()` — the application jthread stays alive because `Run()` hasn't returned.
+3. On Ctrl+C: the shutdown handler sets the atomic flag and calls `notify_all()`, which unblocks `main`. As `main` returns, the application jthread's destructor calls `request_stop()` on its stop token — the same token the pipeline threads are checking — causing them to exit, join, and tear down cleanly.
+
+The `PipelineContext` is intentionally decoupled from the shutdown handler. Pipelines don't know *why* they're being stopped — they just observe a stop token. This means any future pipeline (e.g., long-polling an HTTP API) follows the same pattern: take a `const PipelineContext&`, loop on `ctx.stopToken`, and block until stop is requested.
 
 ## Latency table
 

@@ -17,6 +17,7 @@ import tachyon_opt_utils;
 import tachyon_websocket_stream_listener;
 import tachyon_ds_spsc_ring_buffer;
 import tachyon_transform_binance;
+import tachyon_pipeline_context;
 import tachyon_logger;
 
 
@@ -35,15 +36,17 @@ using namespace Model;
 
 using namespace Tachyon::Network::WebSocketStream::Listener;
 using namespace Tachyon::DataStructures;
+using namespace Tachyon::Application;
 using Tachyon::Logging::logger;
 
 
 export namespace Tachyon::Application::Runner::Live {
 
-	void LiveMarketPipeline() {
+	void LiveMarketPipeline(const PipelineContext& ctx) {
 		SPSC_RingBuffer<MarketTrade> buffer{};
 		std::mutex mtx;
 		std::condition_variable cv;
+		auto stopToken = ctx.stopToken;
 		auto decoder = Pipeline::Transform::Binance::decodeBinanceTrade;
 
 		WebsocketSubscriptionClient<MarketTrade> client{
@@ -60,8 +63,8 @@ export namespace Tachyon::Application::Runner::Live {
 			logger.error("Could not connect to binance, error: {}", ready.error());
 			return;
 		}
-		auto consumeFromMarketAndProduce = [&](std::stop_token stop) {
-			while (!stop.stop_requested()) {
+		auto consumeFromMarketAndProduce = [&, stopToken] {
+			while (!stopToken.stop_requested()) {
 				auto trade = client.receive();
 				if (!trade.has_value()) {
 					logger.error("Could not process trade, found error:{}", trade.error());
@@ -76,12 +79,12 @@ export namespace Tachyon::Application::Runner::Live {
 			}
 			};
 
-		auto consumeFromProducerAndLog = [&](std::stop_token stop) {
-			while (!stop.stop_requested()) {
+		auto consumeFromProducerAndLog = [&, stopToken] {
+			while (!stopToken.stop_requested()) {
 				auto tradeOpt = buffer.pop();
 				if (!tradeOpt.has_value()) {
 					std::unique_lock lock{ mtx };
-					cv.wait(lock);
+					cv.wait_for(lock, std::chrono::milliseconds(100));
 					continue;
 				}
 				logger.info("Receieved trade {}", *tradeOpt);
@@ -96,8 +99,8 @@ export namespace Tachyon::Application::Runner::Live {
 				std::ranges::for_each(decisionView, PrintSink);
 			}
 			};
+
 		std::jthread producer{ consumeFromMarketAndProduce };
 		std::jthread consumer{ consumeFromProducerAndLog };
-		std::this_thread::sleep_for(std::chrono::seconds(10));
 	}
 }

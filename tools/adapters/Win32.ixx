@@ -14,6 +14,7 @@ export namespace Win32 {
 	using ::LPCWSTR;
 	using ::OVERLAPPED;
 	using ::SECURITY_ATTRIBUTES;
+	using ::BOOL;
 
 	// File Functions
 	using ::CreateFileW;
@@ -100,4 +101,12 @@ export namespace Win32 {
 	constexpr auto winhttp_web_socket_success_close_status = WINHTTP_WEB_SOCKET_SUCCESS_CLOSE_STATUS;
 	constexpr auto winghttp_flag_async = WINHTTP_FLAG_ASYNC;
 	constexpr auto winhttp_callback_status_read_complete = WINHTTP_CALLBACK_STATUS_READ_COMPLETE;
+
+	//console functions 
+	using ::SetConsoleCtrlHandler;
+
+	//conrol constants 
+	constexpr auto ctrl_c_event = CTRL_C_EVENT;
+	constexpr auto ctrl_break_event = CTRL_BREAK_EVENT;
+	constexpr auto ctrl_close_event = CTRL_CLOSE_EVENT;
 }
