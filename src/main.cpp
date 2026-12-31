@@ -1,18 +1,25 @@
-﻿import tachyon_live_market_pipeline_runner;
-import tachyon_static_file_based_market_pipeline_runner;
-import tachyon_logger;
-
+﻿import tachyon_cli;
+import tachyon_application_runner;
+import tachyon_shutdown_handler;
+import std;
 using namespace Tachyon::Application::Runner;
-using Tachyon::Logging::logger;
 
-int main()
+using namespace Tachyon::CLIHandler;
+using namespace Tachyon::Shutdown;
+int main(int argc, char** argv)
 {
-	//at some point we will bring in the cli to avoid this but want to keep for now
-	// to prove our data piplene works 
-	logger.info("Starting Tachyon");
-	logger.info("Starting Static File Pipeline");
-	Static::StaticFileBasedMarketPipeline();
-	logger.info("Starting Live Market Pipeline");
-	Live::LiveMarketPipeline();
+	Handler shutdownHandler;
+	cli parser;
+	auto res = parser.parse(argc, argv);
+	if (!res) {
+		return res.error() == CLI_Error::HELP_REQUESTED ? 0 : 1;
+	}
+	auto run = [&](std::stop_token stop) {
+		while (!shutdownHandler.shouldShutdown()) {
+			Run(res.value()->mode());
+		}
+		};
+
+	std::jthread application{ run };
 	return 0;
 }

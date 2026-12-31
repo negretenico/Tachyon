@@ -98,6 +98,5 @@ export namespace Tachyon::Application::Runner::Live {
 			};
 		std::jthread producer{ consumeFromMarketAndProduce };
 		std::jthread consumer{ consumeFromProducerAndLog };
-		std::this_thread::sleep_for(std::chrono::seconds(10));
 	}
 }
