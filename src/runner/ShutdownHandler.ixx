@@ -24,6 +24,10 @@ export namespace Tachyon::Shutdown {
 			return shutdown_.test(std::memory_order_acquire);
 		}
 
+		void waitForShutdown() const noexcept {
+			shutdown_.wait(false, std::memory_order_acquire);
+		}
+
 	private:
 		static inline std::atomic_flag shutdown_{};
 
@@ -33,6 +37,7 @@ export namespace Tachyon::Shutdown {
 			case Win32::ctrl_break_event:
 			case Win32::ctrl_close_event:
 				shutdown_.test_and_set(std::memory_order_release);
+				shutdown_.notify_all();
 				return true;
 			default:
 				return false;

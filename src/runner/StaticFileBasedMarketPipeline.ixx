@@ -13,6 +13,7 @@ import tachyon_transform_decision;
 import tachyon_sink;
 
 import tachyon_opt_utils;
+import tachyon_pipeline_context;
 import tachyon_logger;
 
 using namespace Pipeline::Source;
@@ -30,8 +31,10 @@ using namespace Model::Detectors;
 
 using Tachyon::Logging::logger;
 
+using namespace Tachyon::Application;
+
 export namespace Tachyon::Application::Runner::Static {
-	void StaticFileBasedMarketPipeline() {
+	void StaticFileBasedMarketPipeline([[maybe_unused]] const PipelineContext& ctx) {
 		const auto trades = ReadInTrades();
 		if (!trades.has_value()) {
 			logger.error("We were not able to read in the file");
